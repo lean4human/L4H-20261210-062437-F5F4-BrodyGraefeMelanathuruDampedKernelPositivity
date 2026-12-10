@@ -9,5 +9,35 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-062437-F5F4-BrodyGraefeMelanathuruDampedKernelPositivity",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $J\\in\\{1,\\tfrac{3}{2},2,\\ldots\\}$ be a spin, $\\sigma\\in\\mathbb{R}$ the Stratonovich–Weyl ordering parameter, $\\gamma>0$ the isotropic Lindblad decoherence rate, and $t\\ge 0$. For $L=0,\\ldots,2J$ put\n$$\nr_{J,L}=\\frac{\\binom{2J}{L}}{\\binom{2J+L+1}{L}},\n\\qquad\nb_L(t)=e^{-\\gamma L(L+1)t/2}r_{J,L}^{-\\sigma/2}.\n$$\nFor an initial spin-$J$ density matrix $\\rho$ and a point $(\\theta,\\phi)$ on the unit sphere, the phase-space quasiprobability in Eq. (44) is\n$$\nF^\\sigma_\\rho(\\theta,\\phi,t)=\n\\frac{1}{\\sqrt{2J+1}}\\sum_{L=0}^{2J}\\sum_{k=-L}^{L}\nb_L(t)\\,\\operatorname{tr}\\!\\left((T^J_{L,k})^\\dagger\\rho\\right)\n\\,\\overline{Y_L^k(\\theta,\\phi)}.\n$$\nThe conjecture is that if $b_L(t)\\le r_{J,L}^{1/2}$ for every $L$ (the Husimi $\\sigma=-1$ coefficient bound), then $F^\\sigma_\\rho(\\theta,\\phi,t)\\ge 0$ for every initial density matrix and every point on the sphere.",
+          "title": "Brody–Graefe–Melanathuru conjecture on damped angular-momentum kernel positivity",
+          "value": "The proposed criterion would certify nonnegativity after isotropic spin decoherence by comparing one coefficient per multipole with the Husimi kernel."
+        },
+        "zh": {
+          "statement": "设自旋 $J\\in\\{1,\\tfrac{3}{2},2,\\ldots\\}$，Stratonovich–Weyl 排序参数 $\\sigma\\in\\mathbb{R}$，各向同性 Lindblad 退相干速率 $\\gamma>0$，时间 $t\\ge 0$。对 $L=0,\\ldots,2J$，记\n$$\nr_{J,L}=\\frac{\\binom{2J}{L}}{\\binom{2J+L+1}{L}},\n\\qquad\nb_L(t)=e^{-\\gamma L(L+1)t/2}r_{J,L}^{-\\sigma/2}.\n$$\n对于初始自旋 $J$ 的密度矩阵 $\\rho$ 及单位球面上的点 $(\\theta,\\phi)$，式（44）的相空间准概率为\n$$\nF^\\sigma_\\rho(\\theta,\\phi,t)=\n\\frac{1}{\\sqrt{2J+1}}\\sum_{L=0}^{2J}\\sum_{k=-L}^{L}\nb_L(t)\\,\\operatorname{tr}\\!\\left((T^J_{L,k})^\\dagger\\rho\\right)\n\\,\\overline{Y_L^k(\\theta,\\phi)}.\n$$\n猜想断言，若对每个 $L$ 都有 $b_L(t)\\le r_{J,L}^{1/2}$（Husimi 核 $\\sigma=-1$ 的系数界），则对任意初始密度矩阵及球面上任意点都有 $F^\\sigma_\\rho(\\theta,\\phi,t)\\ge 0$。",
+          "title": "Brody–Graefe–Melanathuru 关于阻尼角动量核非负性的猜想",
+          "value": "该判据若成立，只需逐阶比较阻尼系数与 Husimi 核系数，就能保证各向同性自旋退相干后的准概率处处非负。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Dorje C. Brody",
+          "Eva-Maria Graefe",
+          "Rishindra Melanathuru"
+        ],
+        "locator": "§VI, p. 8, the conjecture immediately after Eq. (52), including Eq. (53).",
+        "path": "README.md",
+        "prior_credit": "The authors pose the coefficient criterion in arXiv:2605.02696v1. The TrureTuring team refutes it for spins J > 1/2 by a spin-3/2 counterexample in the cited fixed Lean declaration. The witness has σ = 1 and t = 1, where the printed and time-dependent bounds agree.",
+        "revision": "911347295eb5ae199035964884f9bce0f2e4841c",
+        "sha256": "ae23807366aff5470cfc8af1b7dfd8fb4d0d50ebce4881dad924a1b4f5faf5fa"
+      },
+      "state": "preparing",
+      "target_digest": "788768f6e345abe18313874ffda226d311cd569bb70eb44b173692f47138bb2e"
+    }
+  }
 }
