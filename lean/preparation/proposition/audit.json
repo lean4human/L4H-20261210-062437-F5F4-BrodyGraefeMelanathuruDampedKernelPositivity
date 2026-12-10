@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Spin one and time zero are included. Spin one half is treated separately in Eq. (52). The Husimi ordering σ = −1 is included.",
+      "clause": "spin-ordering-rate-and-time",
+      "conclusion": "Every admitted tuple of these parameters is subject to the conditional nonnegativity assertion that follows in the target.",
+      "definitions": "The doubled spin n is natural, so n ≥ 2 enumerates precisely spin one, three halves, two and the subsequent unit steps in n.",
+      "dependencies": "The rate convention comes from Eq. (1), the real ordering family from Eqs. (35)–(36), and the spin range from the conjecture after Eq. (52).",
+      "hypotheses": "Equation (1) gives γ strictly positive, and the initial-value evolution in §V starts at t = 0. The ordering parameter ranges over the real family in §V and §VI.",
+      "nonvacuity": "The domains contain n = 2, σ = −1, γ = 1 and t = 0. The Husimi ordering also supplies examples satisfying all coefficient bounds.",
+      "quantifiers": "The statement applies to every spin above one half, every real ordering parameter, every positive Lindblad rate and every nonnegative time.",
+      "scope_and_credit": "Brody, Graefe and Melanathuru pose the conjecture for spin greater than one half in arXiv:2605.02696v1. The typed negation has a separate TrureTuring attribution.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At L = 0 both coefficients equal one. At t = 0 the exponential is one. The product includes the endpoint multipole L = n.",
+      "clause": "binomial-ratio-and-damping",
+      "conclusion": "The same time-dependent multipole weight occurs in the phase-space expansion and on the left of the tested coefficient inequalities.",
+      "definitions": "The numerator chooses L from n and the denominator chooses L from n+L+1. The weight is the exponential of −γL(L+1)t/2 times the ratio to the power −σ/2.",
+      "dependencies": "Equation (44) fixes both the damping exponent and the binomial weight, and the paragraph after Eq. (53) explicitly solves the bounds for time.",
+      "hypotheses": "The finite range L ≤ n makes both binomial coefficients positive and allows the real power of the positive ratio at any real σ.",
+      "nonvacuity": "For example the spin-one multipole L = 1 has the positive ratio 1/2. At σ = −1 and t = 0 the weight equals the Husimi value at each rank.",
+      "quantifiers": "For a fixed spin and parameters, the two coefficients are used at every integral multipole L from zero through the doubled spin.",
+      "scope_and_credit": "The coefficients are from the authors’ Lindblad expansion. The frozen reading spells out the omitted time factor in the printed inequality.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A rank-one projector is an allowed state, as is the maximally mixed state. The zero matrix has trace zero and is outside the domain.",
+      "clause": "density-matrices",
+      "conclusion": "Once the coefficient bounds hold, each initial state in this domain is eligible for the pointwise nonnegativity conclusion.",
+      "definitions": "IsDensity is the conjunction of positive semidefiniteness and ordinary matrix trace equal to one, in dimension n+1 = 2J+1.",
+      "dependencies": "Equation (13) expands the initial state in the tensor basis. The frozen predicate uses Mathlib matrix positivity and trace.",
+      "hypotheses": "The density-matrix condition is required for the universally quantified initial state. Positive semidefiniteness incorporates Hermiticity.",
+      "nonvacuity": "The projector onto any single spin basis vector is positive semidefinite and has unit trace, so the initial-state domain is inhabited.",
+      "quantifiers": "The implication applies to every complex matrix indexed by the n+1 magnetic basis vectors once it satisfies the density-matrix predicate.",
+      "scope_and_credit": "This clause records the authors’ initial spin density matrices. The lowest-weight state belongs to this domain and is credited to the later counterexample.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At rank zero the magnetic order is zero and the tensor is the identity divided by √(2J+1). Inadmissible couplings give zero in the Racah formula.",
+      "clause": "tensor-entries-and-initial-multipoles",
+      "conclusion": "The entry prefactor is the positive square root of (2L+1)/(2J+1), and the initial multipole is the trace of the adjointed tensor times ρ.",
+      "definitions": "The row is m′, the column is m, and the Clebsch–Gordan coefficient couples J,m with L,k to J,m′. The Racah sum uses doubled integers and the standard selection rules.",
+      "dependencies": "Equations (12) and (13) fix the tensor and trace. The frozen CG, CGValid and SpinValid implement the Condon–Shortley convention.",
+      "hypotheses": "The basis indices yield doubled magnetic labels n−2i. The rank and order in the coefficient are doubled to 2L and 2k, including negative orders.",
+      "nonvacuity": "Rank zero yields the nonzero trace coefficient 1/√(2J+1) on every density matrix, and the spin basis has n+1 entries.",
+      "quantifiers": "The entry formula applies to every row and column in the spin basis and to each multipole rank and magnetic order in the finite expansion.",
+      "scope_and_credit": "Equations (12) and (13) belong to the paper. The general doubled-integer implementation is shared with the pinned TrureTuring source.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Y₀⁰ = 1. At each pole the nonzero orders vanish, and the zero order stays well-defined independent of the azimuth.",
+      "clause": "spherical-harmonic-normalization",
+      "conclusion": "The helper gives the paper’s √(4π) rescaling of the usual area-normalized Condon–Shortley harmonics. The expansion uses its complex conjugate.",
+      "definitions": "The inverse affine substitution recovers the ordinary Legendre polynomial. Associated derivatives carry the Condon–Shortley phase, with the square-root factorial normalization and the azimuthal phase.",
+      "dependencies": "Section III footnote 1 gives the normalization. The Lean definitions use Mathlib’s shifted Legendre polynomial, real differentiation and the complex exponential.",
+      "hypotheses": "The sum has |k| ≤ L. For negative k the helper multiplies the conjugate of the positive-order value by (−1) to the corresponding integer power.",
+      "nonvacuity": "The constant harmonic is nonzero at every sphere point, and at the north pole the higher zero-order harmonics are well-defined.",
+      "quantifiers": "For each multipole rank and each integer magnetic order, the normalized spherical harmonic is evaluated at the sphere point represented by the angles.",
+      "scope_and_credit": "The harmonic normalization is explicitly given by the paper. The frozen Lean spelling implements that convention for all orders in the sum.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Both finite sum endpoints are included. The rank-zero term survives for every time and contributes 1/(2J+1) on any normalized density matrix.",
+      "clause": "lindblad-phase-space-expansion",
+      "conclusion": "The frozen F evaluates the same expansion as Eq. (44), with star taking the harmonic conjugate and the trace placing the adjoint on the tensor.",
+      "definitions": "Equation (44) has prefactor (2J+1)^(−1/2) and multiplies the damped coefficient, initial tensor trace and conjugated spherical harmonic.",
+      "dependencies": "Equations (12)–(13), (35)–(36), and (44), with footnote 1, specify the initial trace, kernel normalization and harmonic factors.",
+      "hypotheses": "The density and parameter domains are specified before the positivity conclusion. The expansion depends on the state at time zero and its multipole damping accounts for time t.",
+      "nonvacuity": "The rank-zero summand is well-defined for every admissible spin. The maximally mixed state furnishes the constant positive quasiprobability.",
+      "quantifiers": "For each initial density and each sphere point the kernel expansion sums over every rank from 0 to n and each integer order from −L to L.",
+      "scope_and_credit": "The expansion is the paper’s solution of the Lindblad model. The registered conjecture concerns its pointwise sign under the additional coefficient bounds.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The rank-zero comparison is equality. At σ = −1 and t = 0 every comparison is equality, and equality is allowed at all ranks.",
+      "clause": "husimi-coefficient-premise",
+      "conclusion": "The coefficient comparison is the antecedent of a sufficient condition for positivity, with the weak inequality pointing toward the Husimi bound.",
+      "definitions": "Each coefficient b_L(t) is compared with r to the power one half, the coefficient of the undamped Husimi ordering σ = −1.",
+      "dependencies": "Equation (53) supplies the comparison, Eq. (44) supplies the time dependence, and the text before Eq. (54) confirms that the resulting condition is solved for time.",
+      "hypotheses": "All coefficient inequalities are assumed simultaneously at the tested time. The frozen coefficient inserts the t present in Eq. (44).",
+      "nonvacuity": "The Husimi initial setting satisfies every coefficient bound. The fixed spin-three-halves witness satisfies the bounds at positive time and also yields a negative value.",
+      "quantifiers": "For each tuple of spin, ordering, rate and time, the premise universally quantifies L over the integers between zero and the doubled spin.",
+      "scope_and_credit": "The proposed sufficient criterion is due to Brody, Graefe and Melanathuru. TrureTuring supplies the later refutation at t = 1, where both readings agree.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Every real polar angle maps by arccos(cos θ) to the conventional range for the same harmonic values. The azimuthal factor is periodic and the poles are included.",
+      "clause": "universal-pointwise-conclusion",
+      "conclusion": "The consequent is pointwise nonnegativity on the entire sphere at the given time, equivalent to testing the source’s real quasiprobability.",
+      "definitions": "The test is zero ≤ the real part of F. The source writes F as the trace of a density matrix times the Hermitian kernel, which is real.",
+      "dependencies": "Equation (35) gives the trace interpretation, Eq. (44) gives the expansion, and the text after Eq. (53) states the positivity consequence.",
+      "hypotheses": "The premise contains all multipole bounds and the initial matrix must satisfy IsDensity. There is no restriction to individual classes of states or points.",
+      "nonvacuity": "The class of states contains pure projectors and the sphere contains the north pole, the point used by the fixed refutation.",
+      "quantifiers": "After the coefficient premise, every initial density matrix and every real pair of angle representatives are universally quantified.",
+      "scope_and_credit": "The authors propose this implication for J > 1/2. The separately credited TrureTuring declaration gives a counterexample and the sharp time is a distinct question.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "b388256573048cd6a77fdae5f3e2abe0c4e9d2e110a7d7efe038b75ff3dc4357",
+  "repository": "lean4human/L4H-20261210-062437-F5F4-BrodyGraefeMelanathuruDampedKernelPositivity",
+  "reviewer_operation": "site-review-WCilh7zN_XlgKORYlD_6aQRfzPOuIVjDnjF_-Ijjx0M",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen statement includes the full domain J > 1/2, the real ordering family, γ > 0, t ≥ 0, the initial density and every sphere point, and the complete all-rank coefficient premise implying pointwise nonnegativity. The paper’s Eq. (44) and the time calculation after Eq. (53) fix the time-dependent interpretation, documented in the frozen assumptions. Equations (12)–(13), (35)–(36) and (44), together with footnote 1, anchor the tensor, phase, trace, normalization and conjugation. The spin-one-half passage and the question of the exact higher-spin positivity time have distinct scopes.",
+  "source_digest": "ae23807366aff5470cfc8af1b7dfd8fb4d0d50ebce4881dad924a1b4f5faf5fa",
+  "target_id": "proposition"
+}
