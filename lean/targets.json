@@ -24,6 +24,30 @@
           "value": "该判据若成立，只需逐阶比较阻尼系数与 Husimi 核系数，就能保证各向同性自旋退相干后的准概率处处非负。"
         }
       },
+      "review": {
+        "boundary_cases": "Both the rank-zero equality and the maximum multipole are included. The target includes t = 0, the Husimi ordering and the poles. The azimuth is periodic, and the polar angle can be folded into its standard interval.",
+        "correspondence": {
+          "conclusion": "The real part of the Lindblad quasiprobability is nonnegative at every spherical point for every initial density matrix satisfying the state condition.",
+          "correspondence": "Set n = 2J, identify the real binomial ratio and damping factor with r and the weight in F, identify trace and conjugation with rhoCoeff and star, and use .re for the real quasiprobability.",
+          "definitions": "Equations (12) and (13) supply the tensor and initial trace multipoles. Section III footnote 1 supplies the rescaled harmonics, and Eqs. (35), (36) and (44) supply the quasiprobability and damping.",
+          "hypotheses": "The spin exceeds one half, σ is real, γ is positive, and time is nonnegative. The antecedent is one weak coefficient inequality for every multipole and the state is a complex density matrix.",
+          "reviewer": "site-review-WCilh7zN_XlgKORYlD_6aQRfzPOuIVjDnjF_-Ijjx0M",
+          "scope": "The target is the time-dependent coefficient implication in §VI for J > 1/2. Equation (52) concerns spin one half, and Eqs. (54)–(55) discuss time estimates derived from the proposed criterion.",
+          "source_statement": "Section VI, p. 8, following Eq. (52), conjectures that Eq. (53) for all multipoles restores positivity of the damped Eq. (44) quasiprobability."
+        },
+        "dependencies": "The frozen proposition imports Mathlib for real powers and exponentials, finite sums, complex matrices and Legendre polynomials. Its definitions express the paper’s conventions directly.",
+        "domains": "Natural n ≥ 2 represents the spin domain. The parameters and angle representatives are real, ranks and orders are discrete, and states are complex matrices of dimension n+1.",
+        "evidence": {
+          "audit_sha256": "03907a31ee1b6893f4b207e6f3818dcd201ad64a17760080685c35b7a871c44c",
+          "owner_pull_request": 1,
+          "proposal_sha256": "b388256573048cd6a77fdae5f3e2abe0c4e9d2e110a7d7efe038b75ff3dc4357"
+        },
+        "nonvacuity": "The Husimi case σ = −1 at t = 0 satisfies every coefficient inequality as equality. Rank-one basis projectors are admitted density matrices, and the north pole is an admitted point.",
+        "preparer": "site-publication-911347295eb5ae199035964884f9bce0f2e4841c",
+        "reviewer": "site-review-WCilh7zN_XlgKORYlD_6aQRfzPOuIVjDnjF_-Ijjx0M",
+        "source_sha256": "ae23807366aff5470cfc8af1b7dfd8fb4d0d50ebce4881dad924a1b4f5faf5fa",
+        "target_digest": "788768f6e345abe18313874ffda226d311cd569bb70eb44b173692f47138bb2e"
+      },
       "source": {
         "authors": [
           "Dorje C. Brody",
@@ -36,7 +60,7 @@
         "revision": "911347295eb5ae199035964884f9bce0f2e4841c",
         "sha256": "ae23807366aff5470cfc8af1b7dfd8fb4d0d50ebce4881dad924a1b4f5faf5fa"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "788768f6e345abe18313874ffda226d311cd569bb70eb44b173692f47138bb2e"
     }
   }

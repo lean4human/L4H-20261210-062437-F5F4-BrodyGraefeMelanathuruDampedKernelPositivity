@@ -1,0 +1,119 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $J\\in\\{1,\\tfrac{3}{2},2,\\ldots\\}$ be a spin, $\\sigma\\in\\mathbb{R}$ the Stratonovich–Weyl ordering parameter, $\\gamma>0$ the isotropic Lindblad decoherence rate, and $t\\ge 0$.",
+      "id": "spin-ordering-rate-and-time",
+      "lean_fragment": "  ∀ n : ℕ, 2 ≤ n → ∀ σ : ℝ,\n    ∀ γ : ℝ, 0 < γ → ∀ t : ℝ, 0 ≤ t →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\nr_{J,L}=\\frac{\\binom{2J}{L}}{\\binom{2J+L+1}{L}},\n\\qquad\nb_L(t)=e^{-\\gamma L(L+1)t/2}r_{J,L}^{-\\sigma/2}.\n$$",
+      "id": "binomial-ratio-and-damping",
+      "lean_fragment": "noncomputable def DampedSpinKernelTarget.r (n L : ℕ) : ℝ := (n.choose L : ℝ) / ((n+L+1).choose L : ℝ)\n\n/-- Equation (44), summing all multipoles and magnetic orders. -/\nnoncomputable def DampedSpinKernelTarget.F (n : ℕ) (σ γ t : ℝ) (ρ : Matrix (Fin (n+1)) (Fin (n+1)) ℂ)\n    (θ φ : ℝ) : ℂ :=\n  ((n+1 : ℝ)^(-(1:ℝ)/2) : ℝ) *\n    ∑ L ∈ Finset.range (n+1), ∑ k ∈ Finset.Icc (-(L:ℤ)) (L:ℤ),\n      (Real.exp (-γ * (L:ℝ) * (L+1) * t / 2) * (DampedSpinKernelTarget.r n L)^(-σ/2) : ℝ) *\n        DampedSpinKernelTarget.rhoCoeff ρ L k * star (DampedSpinKernelTarget.Y L k θ φ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The matrix $\\rho$ is complex, positive semidefinite and of trace one, in the spin basis $m=J,J-1,\\ldots,-J$.",
+      "id": "density-matrices",
+      "lean_fragment": "def DampedSpinKernelTarget.IsDensity {n : ℕ}\n    (ρ : Matrix (Fin (n+1)) (Fin (n+1)) ℂ) : Prop :=\n  ρ.PosSemidef ∧ Matrix.trace ρ = 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In the convention of Eqs. (12)–(13),\n$$\n\\langle J,m'|T^J_{L,k}|J,m\\rangle\n=\\sqrt{\\frac{2L+1}{2J+1}}\\,C^{Jm'}_{Jm,Lk}.\n$$\nHere $C^{Jm'}_{Jm,Lk}$ denotes the Condon–Shortley Clebsch–Gordan coefficient.",
+      "id": "tensor-entries-and-initial-multipoles",
+      "lean_fragment": "noncomputable def DampedSpinKernelTarget.mag (n : ℕ) (i : Fin (n+1)) : ℤ := (n : ℤ) - 2 * (i : ℕ)\n\n/-- Equation (12), with row m' and column m. -/\nnoncomputable def DampedSpinKernelTarget.T (n L : ℕ) (k : ℤ) : Matrix (Fin (n+1)) (Fin (n+1)) ℂ :=\n  fun i j => (Real.sqrt ((2 * (L : ℝ) + 1) / (n + 1)) *\n    DampedSpinKernelTarget.CG n (DampedSpinKernelTarget.mag n j) (2 * (L : ℤ)) (2 * k) n (DampedSpinKernelTarget.mag n i) : ℝ)\n\n/-- Equation (13), with the adjoint on the irreducible tensor. -/\nnoncomputable def DampedSpinKernelTarget.rhoCoeff {n : ℕ} (ρ : Matrix (Fin (n+1)) (Fin (n+1)) ℂ) (L : ℕ) (k : ℤ) : ℂ :=\n  Matrix.trace ((DampedSpinKernelTarget.T n L k).conjTranspose * ρ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The spherical harmonics use the paper's normalization $Y_L^k=\\sqrt{4\\pi}\\,Y_{L,\\mathrm{CS}}^k$ (p. 3, footnote 1).",
+      "id": "spherical-harmonic-normalization",
+      "lean_fragment": "noncomputable def DampedSpinKernelTarget.legendre (L : ℕ) : Polynomial ℝ :=\n  ((Polynomial.shiftedLegendre L).map (Int.castRingHom ℝ)).comp\n    (Polynomial.C (1/2) * (1 - Polynomial.X))\n\n/-- Associated Legendre function with the Condon–Shortley phase.\nOn -1 ≤ x ≤ 1, sqrt(1-x²)^m is exactly (1-x²)^(m/2). -/\nnoncomputable def DampedSpinKernelTarget.assocLegendre (L m : ℕ) (x : ℝ) : ℝ :=\n  (-1 : ℝ)^m * Real.sqrt (1 - x^2)^m *\n    ((Polynomial.derivative^[m]) (DampedSpinKernelTarget.legendre L)).eval x\n\n/-- sqrt(4π) times the Condon–Shortley harmonic of nonnegative order. -/\nnoncomputable def DampedSpinKernelTarget.Ypos (L m : ℕ) (θ φ : ℝ) : ℂ :=\n  if m ≤ L then\n    (Real.sqrt ((2 * (L : ℝ) + 1) * ((L-m).factorial : ℝ) /\n      ((L+m).factorial : ℝ)) * DampedSpinKernelTarget.assocLegendre L m (Real.cos θ) : ℝ) *\n      Complex.exp (Complex.I * (m : ℂ) * (φ : ℂ))\n  else 0\n\n/-- Negative orders obey Y_(L,-k) = (-1)^k conj(Y_(L,k)).\nthe function is zero outside |k| ≤ L. -/\nnoncomputable def DampedSpinKernelTarget.Y (L : ℕ) (k : ℤ) (θ φ : ℝ) : ℂ :=\n  if 0 ≤ k then DampedSpinKernelTarget.Ypos L k.toNat θ φ\n  else (-1 : ℂ)^k.natAbs * star (DampedSpinKernelTarget.Ypos L k.natAbs θ φ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For an initial spin-$J$ density matrix $\\rho$ and a point $(\\theta,\\phi)$ on the unit sphere, the phase-space quasiprobability in Eq. (44) is\n$$\nF^\\sigma_\\rho(\\theta,\\phi,t)=\n\\frac{1}{\\sqrt{2J+1}}\\sum_{L=0}^{2J}\\sum_{k=-L}^{L}\nb_L(t)\\,\\operatorname{tr}\\!\\left((T^J_{L,k})^\\dagger\\rho\\right)\n\\,\\overline{Y_L^k(\\theta,\\phi)}.\n$$",
+      "id": "lindblad-phase-space-expansion",
+      "lean_fragment": "noncomputable def DampedSpinKernelTarget.F (n : ℕ) (σ γ t : ℝ) (ρ : Matrix (Fin (n+1)) (Fin (n+1)) ℂ)\n    (θ φ : ℝ) : ℂ :=\n  ((n+1 : ℝ)^(-(1:ℝ)/2) : ℝ) *\n    ∑ L ∈ Finset.range (n+1), ∑ k ∈ Finset.Icc (-(L:ℤ)) (L:ℤ),\n      (Real.exp (-γ * (L:ℝ) * (L+1) * t / 2) * (DampedSpinKernelTarget.r n L)^(-σ/2) : ℝ) *\n        DampedSpinKernelTarget.rhoCoeff ρ L k * star (DampedSpinKernelTarget.Y L k θ φ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "if $b_L(t)\\le r_{J,L}^{1/2}$ for every $L$ (the Husimi $\\sigma=-1$ coefficient bound)",
+      "id": "husimi-coefficient-premise",
+      "lean_fragment": "      (∀ L : ℕ, L ≤ n → Real.exp (-γ * (L:ℝ) * (L+1) * t / 2) *\n        (DampedSpinKernelTarget.r n L)^(-σ/2) ≤ (DampedSpinKernelTarget.r n L)^((1:ℝ)/2)) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "then $F^\\sigma_\\rho(\\theta,\\phi,t)\\ge 0$ for every initial density matrix and every point on the sphere.",
+      "id": "universal-pointwise-conclusion",
+      "lean_fragment": "      ∀ ρ : Matrix (Fin (n+1)) (Fin (n+1)) ℂ, DampedSpinKernelTarget.IsDensity ρ →\n        ∀ θ φ : ℝ, 0 ≤ (DampedSpinKernelTarget.F n σ γ t ρ θ φ).re",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-911347295eb5ae199035964884f9bce0f2e4841c",
+  "reading": {
+    "en": {
+      "contribution": "The target formalizes the complete coefficient premise and the universal pointwise conclusion. It makes the time factor in the Lindblad expansion and the harmonic normalization explicit.",
+      "credit": "Dorje C. Brody, Eva-Maria Graefe and Rishindra Melanathuru state the conjecture in arXiv:2605.02696v1, §VI, after Eq. (52). The TrureTuring team supplies the later spin-three-halves refutation in its pinned result declaration.",
+      "motivation": "A comparison of one scalar coefficient per multipole would certify pointwise nonnegativity of all initial spin states after isotropic Lindblad decoherence.",
+      "statement": "Let $J\\in\\{1,\\tfrac{3}{2},2,\\ldots\\}$ be a spin, $\\sigma\\in\\mathbb{R}$ the Stratonovich–Weyl ordering parameter, $\\gamma>0$ the isotropic Lindblad decoherence rate, and $t\\ge 0$. For $L=0,\\ldots,2J$ put\n$$\nr_{J,L}=\\frac{\\binom{2J}{L}}{\\binom{2J+L+1}{L}},\n\\qquad\nb_L(t)=e^{-\\gamma L(L+1)t/2}r_{J,L}^{-\\sigma/2}.\n$$\nFor an initial spin-$J$ density matrix $\\rho$ and a point $(\\theta,\\phi)$ on the unit sphere, the phase-space quasiprobability in Eq. (44) is\n$$\nF^\\sigma_\\rho(\\theta,\\phi,t)=\n\\frac{1}{\\sqrt{2J+1}}\\sum_{L=0}^{2J}\\sum_{k=-L}^{L}\nb_L(t)\\,\\operatorname{tr}\\!\\left((T^J_{L,k})^\\dagger\\rho\\right)\n\\,\\overline{Y_L^k(\\theta,\\phi)}.\n$$\nThe conjecture is that if $b_L(t)\\le r_{J,L}^{1/2}$ for every $L$ (the Husimi $\\sigma=-1$ coefficient bound), then $F^\\sigma_\\rho(\\theta,\\phi,t)\\ge 0$ for every initial density matrix and every point on the sphere.",
+      "title": "Brody–Graefe–Melanathuru conjecture on damped angular-momentum kernel positivity"
+    },
+    "zh": {
+      "contribution": "冻结目标形式化逐阶系数前提与全体初始密度矩阵和球面点的非负结论，并明确采用式（44）的含时阻尼因子与论文给出的球谐归一化。",
+      "credit": "Dorje C. Brody、Eva-Maria Graefe 和 Rishindra Melanathuru 在 arXiv:2605.02696v1 第 VI 节式（52）之后提出猜想。TrureTuring 团队的固定 result 声明给出自旋 3/2 的反例。",
+      "motivation": "若该判据成立，只需逐阶比较一个阻尼多极系数与对应的 Husimi 系数，即可保证各向同性 Lindblad 演化下任意初始自旋态的准概率处处非负。",
+      "statement": "设自旋 $J\\in\\{1,\\tfrac{3}{2},2,\\ldots\\}$，Stratonovich–Weyl 排序参数 $\\sigma\\in\\mathbb{R}$，各向同性 Lindblad 退相干速率 $\\gamma>0$，时间 $t\\ge 0$。对 $L=0,\\ldots,2J$，记\n$$\nr_{J,L}=\\frac{\\binom{2J}{L}}{\\binom{2J+L+1}{L}},\n\\qquad\nb_L(t)=e^{-\\gamma L(L+1)t/2}r_{J,L}^{-\\sigma/2}.\n$$\n对于初始自旋 $J$ 的密度矩阵 $\\rho$ 及单位球面上的点 $(\\theta,\\phi)$，式（44）的相空间准概率为\n$$\nF^\\sigma_\\rho(\\theta,\\phi,t)=\n\\frac{1}{\\sqrt{2J+1}}\\sum_{L=0}^{2J}\\sum_{k=-L}^{L}\nb_L(t)\\,\\operatorname{tr}\\!\\left((T^J_{L,k})^\\dagger\\rho\\right)\n\\,\\overline{Y_L^k(\\theta,\\phi)}.\n$$\n猜想断言，若对每个 $L$ 都有 $b_L(t)\\le r_{J,L}^{1/2}$（Husimi 核 $\\sigma=-1$ 的系数界），则对任意初始密度矩阵及球面上任意点都有 $F^\\sigma_\\rho(\\theta,\\phi,t)\\ge 0$。",
+      "title": "Brody–Graefe–Melanathuru 关于阻尼角动量核非负性的猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-062437-F5F4-BrodyGraefeMelanathuruDampedKernelPositivity",
+  "review_scope": {
+    "boundary_cases": "Both the rank-zero equality and the maximum multipole are included. The target includes t = 0, the Husimi ordering and the poles. The azimuth is periodic, and the polar angle can be folded into its standard interval.",
+    "correspondence": {
+      "conclusion": "The real part of the Lindblad quasiprobability is nonnegative at every spherical point for every initial density matrix satisfying the state condition.",
+      "correspondence": "Set n = 2J, identify the real binomial ratio and damping factor with r and the weight in F, identify trace and conjugation with rhoCoeff and star, and use .re for the real quasiprobability.",
+      "definitions": "Equations (12) and (13) supply the tensor and initial trace multipoles. Section III footnote 1 supplies the rescaled harmonics, and Eqs. (35), (36) and (44) supply the quasiprobability and damping.",
+      "hypotheses": "The spin exceeds one half, σ is real, γ is positive, and time is nonnegative. The antecedent is one weak coefficient inequality for every multipole and the state is a complex density matrix.",
+      "reviewer": "site-review-WCilh7zN_XlgKORYlD_6aQRfzPOuIVjDnjF_-Ijjx0M",
+      "scope": "The target is the time-dependent coefficient implication in §VI for J > 1/2. Equation (52) concerns spin one half, and Eqs. (54)–(55) discuss time estimates derived from the proposed criterion.",
+      "source_statement": "Section VI, p. 8, following Eq. (52), conjectures that Eq. (53) for all multipoles restores positivity of the damped Eq. (44) quasiprobability."
+    },
+    "dependencies": "The frozen proposition imports Mathlib for real powers and exponentials, finite sums, complex matrices and Legendre polynomials. Its definitions express the paper’s conventions directly.",
+    "domains": "Natural n ≥ 2 represents the spin domain. The parameters and angle representatives are real, ranks and orders are discrete, and states are complex matrices of dimension n+1.",
+    "nonvacuity": "The Husimi case σ = −1 at t = 0 satisfies every coefficient inequality as equality. Rank-one basis projectors are admitted density matrices, and the north pole is an admitted point.",
+    "preparer": "site-publication-911347295eb5ae199035964884f9bce0f2e4841c",
+    "reviewer": "site-review-WCilh7zN_XlgKORYlD_6aQRfzPOuIVjDnjF_-Ijjx0M",
+    "source_sha256": "ae23807366aff5470cfc8af1b7dfd8fb4d0d50ebce4881dad924a1b4f5faf5fa",
+    "target_digest": "788768f6e345abe18313874ffda226d311cd569bb70eb44b173692f47138bb2e"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Dorje C. Brody",
+      "Eva-Maria Graefe",
+      "Rishindra Melanathuru"
+    ],
+    "locator": "§VI, p. 8, the conjecture immediately after Eq. (52), including Eq. (53).",
+    "path": "README.md",
+    "prior_credit": "The authors pose the coefficient criterion in arXiv:2605.02696v1. The TrureTuring team refutes it for spins J > 1/2 by a spin-3/2 counterexample in the cited fixed Lean declaration. The witness has σ = 1 and t = 1, where the printed and time-dependent bounds agree.",
+    "revision": "911347295eb5ae199035964884f9bce0f2e4841c",
+    "sha256": "ae23807366aff5470cfc8af1b7dfd8fb4d0d50ebce4881dad924a1b4f5faf5fa"
+  },
+  "source_digest": "ae23807366aff5470cfc8af1b7dfd8fb4d0d50ebce4881dad924a1b4f5faf5fa",
+  "sources": {
+    "README.md": {
+      "sha256": "ae23807366aff5470cfc8af1b7dfd8fb4d0d50ebce4881dad924a1b4f5faf5fa"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators ComplexOrder Classical\nopen Finset\n\n/-- A density matrix is positive semidefinite and has trace one. -/\ndef DampedSpinKernelTarget.IsDensity {n : ℕ}\n    (ρ : Matrix (Fin (n+1)) (Fin (n+1)) ℂ) : Prop :=\n  ρ.PosSemidef ∧ Matrix.trace ρ = 1\n\n/-- Admissibility of doubled spin and magnetic quantum numbers. -/\ndef DampedSpinKernelTarget.SpinValid (j m : ℤ) : Prop := 0 ≤ j ∧ -j ≤ m ∧ m ≤ j ∧ (j - m) % 2 = 0\n\n/-- All selection rules, including the triangle and parity conditions. -/\ndef DampedSpinKernelTarget.CGValid (j₁ m₁ j₂ m₂ J M : ℤ) : Prop :=\n  DampedSpinKernelTarget.SpinValid j₁ m₁ ∧ DampedSpinKernelTarget.SpinValid j₂ m₂ ∧ DampedSpinKernelTarget.SpinValid J M ∧ M = m₁ + m₂ ∧\n  J ≤ j₁ + j₂ ∧ j₁ - j₂ ≤ J ∧ j₂ - j₁ ≤ J ∧ (j₁ + j₂ + J) % 2 = 0\n\n/-- Racah's closed formula for the Condon–Shortley Clebsch–Gordan coefficient.\nEvery argument is doubled; the prefactor's two square roots are combined.\nTerms with a negative factorial argument are omitted. -/\nnoncomputable def DampedSpinKernelTarget.CG (j₁ m₁ j₂ m₂ J M : ℤ) : ℝ :=\n  if DampedSpinKernelTarget.CGValid j₁ m₁ j₂ m₂ J M then\n    let fac (a : ℤ) : ℝ := (a.toNat.factorial : ℝ)\n    let A := (j₁ + j₂ - J) / 2\n    let B := (j₁ - m₁) / 2\n    let C := (j₂ + m₂) / 2\n    let D := (J - j₂ + m₁) / 2\n    let E := (J - j₁ - m₂) / 2\n    Real.sqrt (((J + 1 : ℤ) : ℝ) *\n      fac ((J + j₁ - j₂) / 2) * fac ((J - j₁ + j₂) / 2) * fac A /\n      fac ((j₁ + j₂ + J) / 2 + 1) *\n      fac ((J + M) / 2) * fac ((J - M) / 2) *\n      fac ((j₁ + m₁) / 2) * fac B * fac C * fac ((j₂ - m₂) / 2)) *\n      ∑ z ∈ Finset.range (A.toNat + 1),\n        if (z : ℤ) ≤ A ∧ (z : ℤ) ≤ B ∧ (z : ℤ) ≤ C ∧\n          0 ≤ D + z ∧ 0 ≤ E + z then\n          (-1 : ℝ) ^ z /\n            (fac z * fac (A - z) * fac (B - z) * fac (C - z) *\n              fac (D + z) * fac (E + z))\n        else 0\n  else 0\n\n/-- The standard Jz basis is ordered J, J-1, ..., -J. -/\nnoncomputable def DampedSpinKernelTarget.mag (n : ℕ) (i : Fin (n+1)) : ℤ := (n : ℤ) - 2 * (i : ℕ)\n\n/-- Equation (12), with row m' and column m. -/\nnoncomputable def DampedSpinKernelTarget.T (n L : ℕ) (k : ℤ) : Matrix (Fin (n+1)) (Fin (n+1)) ℂ :=\n  fun i j => (Real.sqrt ((2 * (L : ℝ) + 1) / (n + 1)) *\n    DampedSpinKernelTarget.CG n (DampedSpinKernelTarget.mag n j) (2 * (L : ℤ)) (2 * k) n (DampedSpinKernelTarget.mag n i) : ℝ)\n\n/-- Equation (13), with the adjoint on the irreducible tensor. -/\nnoncomputable def DampedSpinKernelTarget.rhoCoeff {n : ℕ} (ρ : Matrix (Fin (n+1)) (Fin (n+1)) ℂ) (L : ℕ) (k : ℤ) : ℂ :=\n  Matrix.trace ((DampedSpinKernelTarget.T n L k).conjTranspose * ρ)\n\n/-- Standard Legendre polynomial, obtained from Mathlib's shifted polynomial\nP_L(1-2x) by the inverse affine substitution. -/\nnoncomputable def DampedSpinKernelTarget.legendre (L : ℕ) : Polynomial ℝ :=\n  ((Polynomial.shiftedLegendre L).map (Int.castRingHom ℝ)).comp\n    (Polynomial.C (1/2) * (1 - Polynomial.X))\n\n/-- Associated Legendre function with the Condon–Shortley phase.\nOn -1 ≤ x ≤ 1, sqrt(1-x²)^m is exactly (1-x²)^(m/2). -/\nnoncomputable def DampedSpinKernelTarget.assocLegendre (L m : ℕ) (x : ℝ) : ℝ :=\n  (-1 : ℝ)^m * Real.sqrt (1 - x^2)^m *\n    ((Polynomial.derivative^[m]) (DampedSpinKernelTarget.legendre L)).eval x\n\n/-- sqrt(4π) times the Condon–Shortley harmonic of nonnegative order. -/\nnoncomputable def DampedSpinKernelTarget.Ypos (L m : ℕ) (θ φ : ℝ) : ℂ :=\n  if m ≤ L then\n    (Real.sqrt ((2 * (L : ℝ) + 1) * ((L-m).factorial : ℝ) /\n      ((L+m).factorial : ℝ)) * DampedSpinKernelTarget.assocLegendre L m (Real.cos θ) : ℝ) *\n      Complex.exp (Complex.I * (m : ℂ) * (φ : ℂ))\n  else 0\n\n/-- Negative orders obey Y_(L,-k) = (-1)^k conj(Y_(L,k)).\nthe function is zero outside |k| ≤ L. -/\nnoncomputable def DampedSpinKernelTarget.Y (L : ℕ) (k : ℤ) (θ φ : ℝ) : ℂ :=\n  if 0 ≤ k then DampedSpinKernelTarget.Ypos L k.toNat θ φ\n  else (-1 : ℂ)^k.natAbs * star (DampedSpinKernelTarget.Ypos L k.natAbs θ φ)\n\n/-- The binomial ratio in (44) and (53). -/\nnoncomputable def DampedSpinKernelTarget.r (n L : ℕ) : ℝ := (n.choose L : ℝ) / ((n+L+1).choose L : ℝ)\n\n/-- Equation (44), summing all multipoles and magnetic orders. -/\nnoncomputable def DampedSpinKernelTarget.F (n : ℕ) (σ γ t : ℝ) (ρ : Matrix (Fin (n+1)) (Fin (n+1)) ℂ)\n    (θ φ : ℝ) : ℂ :=\n  ((n+1 : ℝ)^(-(1:ℝ)/2) : ℝ) *\n    ∑ L ∈ Finset.range (n+1), ∑ k ∈ Finset.Icc (-(L:ℤ)) (L:ℤ),\n      (Real.exp (-γ * (L:ℝ) * (L+1) * t / 2) * (DampedSpinKernelTarget.r n L)^(-σ/2) : ℝ) *\n        DampedSpinKernelTarget.rhoCoeff ρ L k * star (DampedSpinKernelTarget.Y L k θ φ)\n\n/-- The Husimi coefficient bound implies nonnegativity, as conjectured in Eq. (53). -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 2 ≤ n → ∀ σ : ℝ,\n    ∀ γ : ℝ, 0 < γ → ∀ t : ℝ, 0 ≤ t →\n      (∀ L : ℕ, L ≤ n → Real.exp (-γ * (L:ℝ) * (L+1) * t / 2) *\n        (DampedSpinKernelTarget.r n L)^(-σ/2) ≤ (DampedSpinKernelTarget.r n L)^((1:ℝ)/2)) →\n      ∀ ρ : Matrix (Fin (n+1)) (Fin (n+1)) ℂ, DampedSpinKernelTarget.IsDensity ρ →\n        ∀ θ φ : ℝ, 0 ≤ (DampedSpinKernelTarget.F n σ γ t ρ θ φ).re\n",
+    "state": "preparing",
+    "target_digest": "788768f6e345abe18313874ffda226d311cd569bb70eb44b173692f47138bb2e"
+  },
+  "target_id": "proposition"
+}
